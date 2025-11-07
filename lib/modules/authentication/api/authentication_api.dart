@@ -10,7 +10,6 @@ import 'package:apparence_kit/modules/authentication/repositories/exceptions/aut
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logger/logger.dart';
 
-
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 final authenticationApiProvider = Provider<AuthenticationApi>(
@@ -25,10 +24,7 @@ class SupabaseAuthenticationApi implements AuthenticationApi {
   final Environment environment;
   final Logger _logger = Logger();
 
-  SupabaseAuthenticationApi({
-    required this.client,
-    required this.environment,
-  });
+  SupabaseAuthenticationApi({required this.client, required this.environment});
 
   @override
   Future<void> init() async {}
@@ -49,17 +45,16 @@ class SupabaseAuthenticationApi implements AuthenticationApi {
   @override
   Future<Credentials> signup(String email, String password) async {
     if (client.auth.currentUser?.isAnonymous == true) {
-      final res = await client.auth.updateUser(UserAttributes(email: email, password: password));
+      final res = await client.auth.updateUser(
+        UserAttributes(email: email, password: password),
+      );
       if (res.user == null) {
         throw 'Error while updating user';
       }
       return Credentials(id: res.user!.id, token: '');
     }
     return client.auth
-        .signUp(
-          email: email,
-          password: password,
-        )
+        .signUp(email: email, password: password)
         .then(
           (value) => Credentials(
             id: value.user!.id,
@@ -84,10 +79,7 @@ Second note: Ensure you installed database schema and policies : https://apparen
   @override
   Future<Credentials> signin(String email, String password) {
     return client.auth
-        .signInWithPassword(
-          email: email,
-          password: password,
-        )
+        .signInWithPassword(email: email, password: password)
         .then(
           (value) => Credentials(
             id: value.user!.id,
@@ -99,22 +91,22 @@ Second note: Ensure you installed database schema and policies : https://apparen
   @override
   Future<Credentials> signinAnonymously() {
     return client.auth.signInAnonymously().then(
-          (value) => Credentials(
-            id: value.user!.id,
-            token: value.session?.accessToken ?? '',
-          ),
-          onError: (error) {
-            Logger().e("Error while signing in anonymously: $error");
-            Logger().e('''
+      (value) => Credentials(
+        id: value.user!.id,
+        token: value.session?.accessToken ?? '',
+      ),
+      onError: (error) {
+        Logger().e("Error while signing in anonymously: $error");
+        Logger().e('''
 ==============================================================
 💡 Please check you enabled anonymous sign-in in Supabase 
   (Supabase dashboard > project settings > Authentication > Allow anonymous sign-in (don't enable captcha)
 Note: wait a minute after enabling anonymous sign-in before trying again. It takes a bit of time to propagate.
 ==============================================================
                 ''');
-            return error;
-          },
-        );
+        return error;
+      },
+    );
   }
 
   @override
@@ -144,38 +136,15 @@ Note: wait a minute after enabling anonymous sign-in before trying again. It tak
     return client.auth.signOut();
   }
 
-  
   @override
   Future<Credentials> signupFromAnonymousWithApple() async {
-    final credential = await SignInWithApple.getAppleIDCredential(
-      scopes: [ AppleIDAuthorizationScopes.email],
-    );
-    final response = await client.auth.linkIdentityWithIdToken(
-      provider: OAuthProvider.apple,
-      idToken: credential.identityToken!,
-    );
-    return Credentials(id: response.user!.id, token: response.session?.accessToken ?? '');
+    throw UnimplementedError();
   }
 
   @override
   Future<Credentials> signupFromAnonymousWithGoogle() async {
-    final scopes = ['email'];
-    // get the clientId your settings on google cloud console
-    // see : https://supabase.com/docs/guides/auth/social-login/auth-google?queryGroups=platform&platform=flutter-mobile
-    const iosClientId = '';
-    final googleSignIn = GoogleSignIn.instance;
-
-    await googleSignIn.initialize(clientId: iosClientId);
-    final googleUser = await googleSignIn.authenticate();
-    final googleAuth = googleUser.authentication;
-
-    final response = await client.auth.linkIdentityWithIdToken(
-      provider: OAuthProvider.google,
-      idToken: googleAuth.idToken!,
-    );
-    return Credentials(id: response.user!.id, token: response.session?.accessToken ?? '');
+    throw UnimplementedError();
   }
-  
 
   @override
   Future<String> signinWithPhone(String phoneNumber) async {
@@ -183,17 +152,12 @@ Note: wait a minute after enabling anonymous sign-in before trying again. It tak
       _logger.d('Requesting OTP for phone number: $phoneNumber');
       final normalizedPhone = _normalizePhoneNumber(phoneNumber);
 
-      await client.auth.signInWithOtp(
-        phone: normalizedPhone,
-      );
+      await client.auth.signInWithOtp(phone: normalizedPhone);
 
       return normalizedPhone;
     } catch (e) {
       _logger.e('Error requesting phone authentication: $e');
-      throw ApiError(
-        code: 0,
-        message: 'Failed to send verification code: $e',
-      );
+      throw ApiError(code: 0, message: 'Failed to send verification code: $e');
     }
   }
 
@@ -201,10 +165,7 @@ Note: wait a minute after enabling anonymous sign-in before trying again. It tak
   Future<String> updateAuthPhone(String phoneNumber) async {
     final user = client.auth.currentUser;
     if (user == null) {
-      throw ApiError(
-        code: 401,
-        message: 'User not found',
-      );
+      throw ApiError(code: 401, message: 'User not found');
     }
     try {
       final normalizedPhone = _normalizePhoneNumber(phoneNumber);
@@ -216,16 +177,10 @@ Note: wait a minute after enabling anonymous sign-in before trying again. It tak
       if (code == 'phone_exists') {
         throw PhoneAlreadyLinkedException();
       }
-      throw ApiError(
-        code: 401,
-        message: 'Failed to update phone number: $e',
-      );
+      throw ApiError(code: 401, message: 'Failed to update phone number: $e');
     } catch (e) {
       _logger.e('Error updating phone number: $e');
-      throw ApiError(
-        code: 0,
-        message: 'Failed to update phone number: $e',
-      );
+      throw ApiError(code: 0, message: 'Failed to update phone number: $e');
     }
   }
 
@@ -257,10 +212,7 @@ Note: wait a minute after enabling anonymous sign-in before trying again. It tak
       );
     } catch (e) {
       _logger.e('Error verifying phone OTP: $e');
-      throw ApiError(
-        code: 401,
-        message: 'Failed to verify OTP: $e',
-      );
+      throw ApiError(code: 401, message: 'Failed to verify OTP: $e');
     }
   }
 
@@ -289,10 +241,7 @@ Note: wait a minute after enabling anonymous sign-in before trying again. It tak
       );
     } catch (e) {
       _logger.e('Error verifying phone OTP: $e');
-      throw ApiError(
-        code: 401,
-        message: 'Failed to verify OTP: $e',
-      );
+      throw ApiError(code: 401, message: 'Failed to verify OTP: $e');
     }
   }
 
