@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1056170352125",
+    "project_id": "isaacdbtools",
+    "storage_bucket": "isaacdbtools.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1056170352125:android:2ee98870e5aff247e80d94",
+        "android_client_info": {
+          "package_name": "fr.enlight"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC-sx-MFD3Ff3xu3Aczr4CDyanSxH282Uo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
