@@ -1,2 +1,33 @@
+# Fichiers système
 /.DS_Store
 .vscode/launch.json
+
+# Flutter/Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+**/build/
+
+# Fichiers générés
+*.g.dart
+*.freezed.dart
+*.mocks.dart
+
+# Fichiers de configuration locaux
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# Fichiers de test
+coverage/
+*.coverage
+
+# Fichiers temporaires
+*.log
+*.tmp
+*.temp
