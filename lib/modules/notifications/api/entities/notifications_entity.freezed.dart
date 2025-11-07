@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 NotificationEntity _$NotificationEntityFromJson(
   Map<String, dynamic> json
 ) {
-    return NotificationEntityData.fromJson(
+    return NotificationData.fromJson(
       json
     );
 }
@@ -22,7 +22,7 @@ NotificationEntity _$NotificationEntityFromJson(
 /// @nodoc
 mixin _$NotificationEntity {
 
-@JsonKey(includeIfNull: false, toJson: Converters.id) String? get id; String get title; String get body;@JsonKey(name: "creation_date")@TimestampConverter() DateTime get creationDate;@JsonKey(name: "seen_date")@TimestampConverter() DateTime? get readDate; NotificationTypes? get type; Map<String, dynamic>? get data;
+ String? get id;@JsonKey(name: 'user_id') String? get userId;@JsonKey(name: 'title') String get title;@JsonKey(name: 'creation_date') DateTime get creationDate;@JsonKey(name: 'body') String get body;@JsonKey(name: 'read_date') DateTime? get readDate;@JsonKey(name: 'type') NotificationTypes? get type;@JsonKey(name: 'data') Map<String, dynamic>? get data;
 /// Create a copy of NotificationEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -35,16 +35,16 @@ $NotificationEntityCopyWith<NotificationEntity> get copyWith => _$NotificationEn
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body)&&(identical(other.creationDate, creationDate) || other.creationDate == creationDate)&&(identical(other.readDate, readDate) || other.readDate == readDate)&&(identical(other.type, type) || other.type == type)&&const DeepCollectionEquality().equals(other.data, data));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.title, title) || other.title == title)&&(identical(other.creationDate, creationDate) || other.creationDate == creationDate)&&(identical(other.body, body) || other.body == body)&&(identical(other.readDate, readDate) || other.readDate == readDate)&&(identical(other.type, type) || other.type == type)&&const DeepCollectionEquality().equals(other.data, data));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,body,creationDate,readDate,type,const DeepCollectionEquality().hash(data));
+int get hashCode => Object.hash(runtimeType,id,userId,title,creationDate,body,readDate,type,const DeepCollectionEquality().hash(data));
 
 @override
 String toString() {
-  return 'NotificationEntity(id: $id, title: $title, body: $body, creationDate: $creationDate, readDate: $readDate, type: $type, data: $data)';
+  return 'NotificationEntity(id: $id, userId: $userId, title: $title, creationDate: $creationDate, body: $body, readDate: $readDate, type: $type, data: $data)';
 }
 
 
@@ -55,7 +55,7 @@ abstract mixin class $NotificationEntityCopyWith<$Res>  {
   factory $NotificationEntityCopyWith(NotificationEntity value, $Res Function(NotificationEntity) _then) = _$NotificationEntityCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(includeIfNull: false, toJson: Converters.id) String? id, String title, String body,@JsonKey(name: "creation_date")@TimestampConverter() DateTime creationDate,@JsonKey(name: "seen_date")@TimestampConverter() DateTime? readDate, NotificationTypes? type, Map<String, dynamic>? data
+ String? id,@JsonKey(name: 'user_id') String? userId,@JsonKey(name: 'title') String title,@JsonKey(name: 'creation_date') DateTime creationDate,@JsonKey(name: 'body') String body,@JsonKey(name: 'read_date') DateTime? readDate,@JsonKey(name: 'type') NotificationTypes? type,@JsonKey(name: 'data') Map<String, dynamic>? data
 });
 
 
@@ -72,13 +72,14 @@ class _$NotificationEntityCopyWithImpl<$Res>
 
 /// Create a copy of NotificationEntity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? title = null,Object? body = null,Object? creationDate = null,Object? readDate = freezed,Object? type = freezed,Object? data = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? userId = freezed,Object? title = null,Object? creationDate = null,Object? body = null,Object? readDate = freezed,Object? type = freezed,Object? data = freezed,}) {
   return _then(_self.copyWith(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String?,userId: freezed == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String?,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
 as String,creationDate: null == creationDate ? _self.creationDate : creationDate // ignore: cast_nullable_to_non_nullable
-as DateTime,readDate: freezed == readDate ? _self.readDate : readDate // ignore: cast_nullable_to_non_nullable
+as DateTime,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
+as String,readDate: freezed == readDate ? _self.readDate : readDate // ignore: cast_nullable_to_non_nullable
 as DateTime?,type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as NotificationTypes?,data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
 as Map<String, dynamic>?,
@@ -102,10 +103,10 @@ extension NotificationEntityPatterns on NotificationEntity {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( NotificationEntityData value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( NotificationData value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case NotificationEntityData() when $default != null:
+case NotificationData() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -124,10 +125,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( NotificationEntityData value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( NotificationData value)  $default,){
 final _that = this;
 switch (_that) {
-case NotificationEntityData():
+case NotificationData():
 return $default(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -142,10 +143,10 @@ return $default(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( NotificationEntityData value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( NotificationData value)?  $default,){
 final _that = this;
 switch (_that) {
-case NotificationEntityData() when $default != null:
+case NotificationData() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -163,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false, toJson: Converters.id)  String? id,  String title,  String body, @JsonKey(name: "creation_date")@TimestampConverter()  DateTime creationDate, @JsonKey(name: "seen_date")@TimestampConverter()  DateTime? readDate,  NotificationTypes? type,  Map<String, dynamic>? data)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? id, @JsonKey(name: 'user_id')  String? userId, @JsonKey(name: 'title')  String title, @JsonKey(name: 'creation_date')  DateTime creationDate, @JsonKey(name: 'body')  String body, @JsonKey(name: 'read_date')  DateTime? readDate, @JsonKey(name: 'type')  NotificationTypes? type, @JsonKey(name: 'data')  Map<String, dynamic>? data)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case NotificationEntityData() when $default != null:
-return $default(_that.id,_that.title,_that.body,_that.creationDate,_that.readDate,_that.type,_that.data);case _:
+case NotificationData() when $default != null:
+return $default(_that.id,_that.userId,_that.title,_that.creationDate,_that.body,_that.readDate,_that.type,_that.data);case _:
   return orElse();
 
 }
@@ -184,10 +185,10 @@ return $default(_that.id,_that.title,_that.body,_that.creationDate,_that.readDat
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false, toJson: Converters.id)  String? id,  String title,  String body, @JsonKey(name: "creation_date")@TimestampConverter()  DateTime creationDate, @JsonKey(name: "seen_date")@TimestampConverter()  DateTime? readDate,  NotificationTypes? type,  Map<String, dynamic>? data)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? id, @JsonKey(name: 'user_id')  String? userId, @JsonKey(name: 'title')  String title, @JsonKey(name: 'creation_date')  DateTime creationDate, @JsonKey(name: 'body')  String body, @JsonKey(name: 'read_date')  DateTime? readDate, @JsonKey(name: 'type')  NotificationTypes? type, @JsonKey(name: 'data')  Map<String, dynamic>? data)  $default,) {final _that = this;
 switch (_that) {
-case NotificationEntityData():
-return $default(_that.id,_that.title,_that.body,_that.creationDate,_that.readDate,_that.type,_that.data);}
+case NotificationData():
+return $default(_that.id,_that.userId,_that.title,_that.creationDate,_that.body,_that.readDate,_that.type,_that.data);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -201,10 +202,10 @@ return $default(_that.id,_that.title,_that.body,_that.creationDate,_that.readDat
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeIfNull: false, toJson: Converters.id)  String? id,  String title,  String body, @JsonKey(name: "creation_date")@TimestampConverter()  DateTime creationDate, @JsonKey(name: "seen_date")@TimestampConverter()  DateTime? readDate,  NotificationTypes? type,  Map<String, dynamic>? data)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? id, @JsonKey(name: 'user_id')  String? userId, @JsonKey(name: 'title')  String title, @JsonKey(name: 'creation_date')  DateTime creationDate, @JsonKey(name: 'body')  String body, @JsonKey(name: 'read_date')  DateTime? readDate, @JsonKey(name: 'type')  NotificationTypes? type, @JsonKey(name: 'data')  Map<String, dynamic>? data)?  $default,) {final _that = this;
 switch (_that) {
-case NotificationEntityData() when $default != null:
-return $default(_that.id,_that.title,_that.body,_that.creationDate,_that.readDate,_that.type,_that.data);case _:
+case NotificationData() when $default != null:
+return $default(_that.id,_that.userId,_that.title,_that.creationDate,_that.body,_that.readDate,_that.type,_that.data);case _:
   return null;
 
 }
@@ -215,18 +216,19 @@ return $default(_that.id,_that.title,_that.body,_that.creationDate,_that.readDat
 /// @nodoc
 @JsonSerializable()
 
-class NotificationEntityData extends NotificationEntity {
-  const NotificationEntityData({@JsonKey(includeIfNull: false, toJson: Converters.id) this.id, required this.title, required this.body, @JsonKey(name: "creation_date")@TimestampConverter() required this.creationDate, @JsonKey(name: "seen_date")@TimestampConverter() this.readDate, this.type, final  Map<String, dynamic>? data}): _data = data,super._();
-  factory NotificationEntityData.fromJson(Map<String, dynamic> json) => _$NotificationEntityDataFromJson(json);
+class NotificationData implements NotificationEntity {
+  const NotificationData({this.id, @JsonKey(name: 'user_id') this.userId, @JsonKey(name: 'title') required this.title, @JsonKey(name: 'creation_date') required this.creationDate, @JsonKey(name: 'body') required this.body, @JsonKey(name: 'read_date') this.readDate, @JsonKey(name: 'type') this.type, @JsonKey(name: 'data') final  Map<String, dynamic>? data}): _data = data;
+  factory NotificationData.fromJson(Map<String, dynamic> json) => _$NotificationDataFromJson(json);
 
-@override@JsonKey(includeIfNull: false, toJson: Converters.id) final  String? id;
-@override final  String title;
-@override final  String body;
-@override@JsonKey(name: "creation_date")@TimestampConverter() final  DateTime creationDate;
-@override@JsonKey(name: "seen_date")@TimestampConverter() final  DateTime? readDate;
-@override final  NotificationTypes? type;
+@override final  String? id;
+@override@JsonKey(name: 'user_id') final  String? userId;
+@override@JsonKey(name: 'title') final  String title;
+@override@JsonKey(name: 'creation_date') final  DateTime creationDate;
+@override@JsonKey(name: 'body') final  String body;
+@override@JsonKey(name: 'read_date') final  DateTime? readDate;
+@override@JsonKey(name: 'type') final  NotificationTypes? type;
  final  Map<String, dynamic>? _data;
-@override Map<String, dynamic>? get data {
+@override@JsonKey(name: 'data') Map<String, dynamic>? get data {
   final value = _data;
   if (value == null) return null;
   if (_data is EqualUnmodifiableMapView) return _data;
@@ -239,36 +241,36 @@ class NotificationEntityData extends NotificationEntity {
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$NotificationEntityDataCopyWith<NotificationEntityData> get copyWith => _$NotificationEntityDataCopyWithImpl<NotificationEntityData>(this, _$identity);
+$NotificationDataCopyWith<NotificationData> get copyWith => _$NotificationDataCopyWithImpl<NotificationData>(this, _$identity);
 
 @override
 Map<String, dynamic> toJson() {
-  return _$NotificationEntityDataToJson(this, );
+  return _$NotificationDataToJson(this, );
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationEntityData&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body)&&(identical(other.creationDate, creationDate) || other.creationDate == creationDate)&&(identical(other.readDate, readDate) || other.readDate == readDate)&&(identical(other.type, type) || other.type == type)&&const DeepCollectionEquality().equals(other._data, _data));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationData&&(identical(other.id, id) || other.id == id)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.title, title) || other.title == title)&&(identical(other.creationDate, creationDate) || other.creationDate == creationDate)&&(identical(other.body, body) || other.body == body)&&(identical(other.readDate, readDate) || other.readDate == readDate)&&(identical(other.type, type) || other.type == type)&&const DeepCollectionEquality().equals(other._data, _data));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,body,creationDate,readDate,type,const DeepCollectionEquality().hash(_data));
+int get hashCode => Object.hash(runtimeType,id,userId,title,creationDate,body,readDate,type,const DeepCollectionEquality().hash(_data));
 
 @override
 String toString() {
-  return 'NotificationEntity(id: $id, title: $title, body: $body, creationDate: $creationDate, readDate: $readDate, type: $type, data: $data)';
+  return 'NotificationEntity(id: $id, userId: $userId, title: $title, creationDate: $creationDate, body: $body, readDate: $readDate, type: $type, data: $data)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $NotificationEntityDataCopyWith<$Res> implements $NotificationEntityCopyWith<$Res> {
-  factory $NotificationEntityDataCopyWith(NotificationEntityData value, $Res Function(NotificationEntityData) _then) = _$NotificationEntityDataCopyWithImpl;
+abstract mixin class $NotificationDataCopyWith<$Res> implements $NotificationEntityCopyWith<$Res> {
+  factory $NotificationDataCopyWith(NotificationData value, $Res Function(NotificationData) _then) = _$NotificationDataCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(includeIfNull: false, toJson: Converters.id) String? id, String title, String body,@JsonKey(name: "creation_date")@TimestampConverter() DateTime creationDate,@JsonKey(name: "seen_date")@TimestampConverter() DateTime? readDate, NotificationTypes? type, Map<String, dynamic>? data
+ String? id,@JsonKey(name: 'user_id') String? userId,@JsonKey(name: 'title') String title,@JsonKey(name: 'creation_date') DateTime creationDate,@JsonKey(name: 'body') String body,@JsonKey(name: 'read_date') DateTime? readDate,@JsonKey(name: 'type') NotificationTypes? type,@JsonKey(name: 'data') Map<String, dynamic>? data
 });
 
 
@@ -276,22 +278,23 @@ $Res call({
 
 }
 /// @nodoc
-class _$NotificationEntityDataCopyWithImpl<$Res>
-    implements $NotificationEntityDataCopyWith<$Res> {
-  _$NotificationEntityDataCopyWithImpl(this._self, this._then);
+class _$NotificationDataCopyWithImpl<$Res>
+    implements $NotificationDataCopyWith<$Res> {
+  _$NotificationDataCopyWithImpl(this._self, this._then);
 
-  final NotificationEntityData _self;
-  final $Res Function(NotificationEntityData) _then;
+  final NotificationData _self;
+  final $Res Function(NotificationData) _then;
 
 /// Create a copy of NotificationEntity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? title = null,Object? body = null,Object? creationDate = null,Object? readDate = freezed,Object? type = freezed,Object? data = freezed,}) {
-  return _then(NotificationEntityData(
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? userId = freezed,Object? title = null,Object? creationDate = null,Object? body = null,Object? readDate = freezed,Object? type = freezed,Object? data = freezed,}) {
+  return _then(NotificationData(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String?,userId: freezed == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String?,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
 as String,creationDate: null == creationDate ? _self.creationDate : creationDate // ignore: cast_nullable_to_non_nullable
-as DateTime,readDate: freezed == readDate ? _self.readDate : readDate // ignore: cast_nullable_to_non_nullable
+as DateTime,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
+as String,readDate: freezed == readDate ? _self.readDate : readDate // ignore: cast_nullable_to_non_nullable
 as DateTime?,type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as NotificationTypes?,data: freezed == data ? _self._data : data // ignore: cast_nullable_to_non_nullable
 as Map<String, dynamic>?,

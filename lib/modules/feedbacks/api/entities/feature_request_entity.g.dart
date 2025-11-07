@@ -9,12 +9,8 @@ part of 'feature_request_entity.dart';
 FeatureRequestEntityData _$FeatureRequestEntityDataFromJson(Map json) =>
     FeatureRequestEntityData(
       id: json['id'] as String?,
-      creationDate: const TimestampConverter().fromJson(
-        json['creationDate'] as Timestamp,
-      ),
-      lastUpdateDate: const TimestampConverter().fromJson(
-        json['lastUpdateDate'] as Timestamp,
-      ),
+      creationDate: DateTime.parse(json['creation_date'] as String),
+      lastUpdateDate: DateTime.parse(json['last_update_date'] as String),
       title: Map<String, String>.from(json['title'] as Map),
       description: Map<String, String>.from(json['description'] as Map),
       votes: (json['votes'] as num).toInt(),
@@ -24,9 +20,9 @@ FeatureRequestEntityData _$FeatureRequestEntityDataFromJson(Map json) =>
 Map<String, dynamic> _$FeatureRequestEntityDataToJson(
   FeatureRequestEntityData instance,
 ) => <String, dynamic>{
-  'id': ?Converters.id(instance.id),
-  'creationDate': const TimestampConverter().toJson(instance.creationDate),
-  'lastUpdateDate': const TimestampConverter().toJson(instance.lastUpdateDate),
+  'id': instance.id,
+  'creation_date': instance.creationDate.toIso8601String(),
+  'last_update_date': instance.lastUpdateDate.toIso8601String(),
   'title': instance.title,
   'description': instance.description,
   'votes': instance.votes,

@@ -1,17 +1,17 @@
 import 'package:apparence_kit/core/data/api/base_api_exceptions.dart';
 import 'package:apparence_kit/modules/notifications/api/entities/notifications_entity.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logger/logger.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 final notificationsApiProvider = Provider<NotificationsApi>(
   (ref) => FirebaseNotificationsApi(
     messaging: FirebaseMessaging.instance,
     logger: Logger(),
-    client: FirebaseFirestore.instance,
+    client: Supabase.instance.client,
   ),
 );
 
@@ -27,8 +27,10 @@ abstract class NotificationsApi {
 
   // Used to listen to notifications when the app is in foreground
   void setForegroundHandler(OnRemoteMessage handler);
+
   // Used to listen to notifications when the app is in background
   void setBackgroundHandler(OnRemoteMessage handler);
+
   // Used to listen to notifications when user clicks on the notification
   void setOnOpenNotificationHandler(OnRemoteMessage handler);
 
@@ -37,17 +39,16 @@ abstract class NotificationsApi {
     String userId, {
     DateTime? startDate,
     required int limit,
-    int page = 0, // don't use this in firebase mode
+    int page = 0,
   });
 
   // Used to mark a notification as read
   Future<void> read(String userId, String notificationId);
+
   // Used to get the unread notifications count
   Stream<int> unreadNotifications(String userId);
 
   // Used to register to a topic
-  // (this allows you to send notifications to a group of users)
-  // You can create one general topic for each language
   void registerTopic(String topic);
 
   // Used to unregister from a topic
@@ -61,30 +62,16 @@ typedef OnRemoteMessage = Future<void> Function(RemoteMessage message);
 
 class FirebaseNotificationsApi implements NotificationsApi {
   final FirebaseMessaging _messaging;
-  final FirebaseFirestore _client;
+  final SupabaseClient _client;
   final Logger _logger;
 
   FirebaseNotificationsApi({
     required FirebaseMessaging messaging,
-    required FirebaseFirestore client,
+    required SupabaseClient client,
     required Logger logger,
   })  : _messaging = messaging,
         _client = client,
         _logger = logger;
-
-  CollectionReference<NotificationEntity?> _collection(String userId) => _client
-      .collection('users')
-      .doc(userId)
-      .collection('notifications')
-      .withConverter(
-        fromFirestore: (snapshot, _) {
-          if (snapshot.exists) {
-            return NotificationEntity.fromJson(snapshot.id, snapshot.data()!);
-          }
-          return null;
-        },
-        toFirestore: (data, _) => data!.toJson(),
-      );
 
   @override
   Future<void> requestPermission() async {
@@ -111,6 +98,16 @@ class FirebaseNotificationsApi implements NotificationsApi {
   }
 
   @override
+  void registerTopic(String topic) {
+    _messaging.subscribeToTopic(topic);
+  }
+
+  @override
+  void unregisterTopic(String topic) {
+    _messaging.unsubscribeFromTopic(topic);
+  }
+
+  // Used to get the past notifications from the server
   Future<List<NotificationEntity>> get(
     String userId, {
     DateTime? startDate,
@@ -118,17 +115,19 @@ class FirebaseNotificationsApi implements NotificationsApi {
     int page = 0,
   }) async {
     try {
-      _logger.i('get notifications for user $userId');
-      var query = _collection(userId) //
-          .orderBy('creation_date', descending: true);
-      if (startDate != null) {
-        query = query.startAfter([startDate.add(const Duration(seconds: -1))]);
+      final response = await _client
+          .from('notifications')
+          .select()
+          .eq('user_id', userId)
+          .order('creation_date', ascending: false)
+          .range(page * limit, (page + 1) * limit - 1);
+      if (response.isEmpty) {
+        return [];
       }
-      return query.limit(limit).get().then(
-            (value) => value.docs.map((e) => e.data()!).toList(),
-          );
+      return response
+          .map((e) => NotificationEntity.fromJson(e)) //
+          .toList();
     } catch (e, stacktrace) {
-      _logger.e('$e: $stacktrace');
       throw ApiError(
         code: 0,
         message: '$e: $stacktrace',
@@ -139,9 +138,11 @@ class FirebaseNotificationsApi implements NotificationsApi {
   @override
   Future<void> read(String userId, String notificationId) async {
     try {
-      await _collection(userId).doc(notificationId).update({
-        'seen_date': DateTime.now(),
-      });
+      await _client
+          .from('notifications')
+          .update({'read_date': DateTime.now().toString()})
+          .eq('user_id', userId)
+          .eq('id', notificationId);
     } catch (e, stacktrace) {
       throw ApiError(
         code: 0,
@@ -153,11 +154,12 @@ class FirebaseNotificationsApi implements NotificationsApi {
   @override
   Stream<int> unreadNotifications(String userId) {
     try {
-      // prefer reading a counter from a document (like on your user or a stats subscollection)
-      return _collection(userId)
-          .where('seen_date', isNull: true)
-          .snapshots()
-          .map((event) => event.docs.length);
+      return _client
+          .from('notifications')
+          .stream(primaryKey: ['id'])
+          .eq('user_id', userId)
+          .limit(10)
+          .map((event) => event.length);
     } catch (e, stacktrace) {
       debugPrint('$e: $stacktrace');
       throw ApiError(
@@ -165,16 +167,6 @@ class FirebaseNotificationsApi implements NotificationsApi {
         message: '$e: $stacktrace',
       );
     }
-  }
-
-  @override
-  void registerTopic(String topic) {
-    _messaging.subscribeToTopic(topic);
-  }
-
-  @override
-  void unregisterTopic(String topic) {
-    _messaging.unsubscribeFromTopic(topic);
   }
 
   @override

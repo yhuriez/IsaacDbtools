@@ -12,7 +12,7 @@ import 'package:apparence_kit/core/theme/universal_theme.dart';
 import 'package:apparence_kit/environnements.dart';
 import 'package:apparence_kit/firebase_options_dev.dart' as firebase_dev;
 import 'package:apparence_kit/i18n/translations.g.dart';
-import 'package:apparence_kit/modules/authentication/api/authentication_api.dart';
+
 import 'package:apparence_kit/modules/notifications/api/local_notifier.dart';
 import 'package:apparence_kit/modules/notifications/repositories/notifications_repository.dart';
 
@@ -27,7 +27,7 @@ import 'package:go_router/go_router.dart';
 import 'package:logger/logger.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -56,7 +56,17 @@ void main() async {
     ),
   };
 
-  
+  // initialize supabase app
+  await switch(env) {
+    DevEnvironment(:final backendUrl) => Supabase.initialize(
+      url: backendUrl,
+      anonKey: const String.fromEnvironment('SUPABASE_TOKEN'),
+    ),
+    ProdEnvironment(:final backendUrl) => Supabase.initialize(
+      url: backendUrl,
+      anonKey: const String.fromEnvironment('SUPABASE_TOKEN'),
+    ),
+  };
 
   // initialize sentry for error reporting in production only
   // run the app with Sentry for production environment
@@ -138,7 +148,7 @@ class MyApp extends ConsumerWidget {
           // Initializer is a widget that allows us to run some code before the app is ready
           builder: (context, child) => Initializer(
             services: [
-              authenticationApiProvider,
+              
               // shared preferences must be loaded
               sharedPreferencesProvider,
               

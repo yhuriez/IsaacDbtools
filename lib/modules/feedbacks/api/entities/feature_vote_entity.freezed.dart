@@ -22,7 +22,7 @@ UserFeatureVoteEntity _$UserFeatureVoteEntityFromJson(
 /// @nodoc
 mixin _$UserFeatureVoteEntity {
 
-@JsonKey(includeIfNull: false, toJson: Converters.id) String? get id;@JsonKey(name: 'creation_date')@TimestampConverter() DateTime get creationDate; String get userId; String get featureId;
+@JsonKey() String? get id;@JsonKey(name: 'creation_date') DateTime get creationDate;@JsonKey(name: 'user_uid') String get userId;@JsonKey(name: 'feature_id') String get featureId;
 /// Create a copy of UserFeatureVoteEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -55,7 +55,7 @@ abstract mixin class $UserFeatureVoteEntityCopyWith<$Res>  {
   factory $UserFeatureVoteEntityCopyWith(UserFeatureVoteEntity value, $Res Function(UserFeatureVoteEntity) _then) = _$UserFeatureVoteEntityCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(includeIfNull: false, toJson: Converters.id) String? id,@JsonKey(name: 'creation_date')@TimestampConverter() DateTime creationDate, String userId, String featureId
+@JsonKey() String? id,@JsonKey(name: 'creation_date') DateTime creationDate,@JsonKey(name: 'user_uid') String userId,@JsonKey(name: 'feature_id') String featureId
 });
 
 
@@ -163,7 +163,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false, toJson: Converters.id)  String? id, @JsonKey(name: 'creation_date')@TimestampConverter()  DateTime creationDate,  String userId,  String featureId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey()  String? id, @JsonKey(name: 'creation_date')  DateTime creationDate, @JsonKey(name: 'user_uid')  String userId, @JsonKey(name: 'feature_id')  String featureId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case UserFeatureVoteEntityData() when $default != null:
 return $default(_that.id,_that.creationDate,_that.userId,_that.featureId);case _:
@@ -184,7 +184,7 @@ return $default(_that.id,_that.creationDate,_that.userId,_that.featureId);case _
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false, toJson: Converters.id)  String? id, @JsonKey(name: 'creation_date')@TimestampConverter()  DateTime creationDate,  String userId,  String featureId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey()  String? id, @JsonKey(name: 'creation_date')  DateTime creationDate, @JsonKey(name: 'user_uid')  String userId, @JsonKey(name: 'feature_id')  String featureId)  $default,) {final _that = this;
 switch (_that) {
 case UserFeatureVoteEntityData():
 return $default(_that.id,_that.creationDate,_that.userId,_that.featureId);case _:
@@ -204,7 +204,7 @@ return $default(_that.id,_that.creationDate,_that.userId,_that.featureId);case _
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeIfNull: false, toJson: Converters.id)  String? id, @JsonKey(name: 'creation_date')@TimestampConverter()  DateTime creationDate,  String userId,  String featureId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey()  String? id, @JsonKey(name: 'creation_date')  DateTime creationDate, @JsonKey(name: 'user_uid')  String userId, @JsonKey(name: 'feature_id')  String featureId)?  $default,) {final _that = this;
 switch (_that) {
 case UserFeatureVoteEntityData() when $default != null:
 return $default(_that.id,_that.creationDate,_that.userId,_that.featureId);case _:
@@ -219,13 +219,13 @@ return $default(_that.id,_that.creationDate,_that.userId,_that.featureId);case _
 @JsonSerializable()
 
 class UserFeatureVoteEntityData extends UserFeatureVoteEntity {
-  const UserFeatureVoteEntityData({@JsonKey(includeIfNull: false, toJson: Converters.id) this.id, @JsonKey(name: 'creation_date')@TimestampConverter() required this.creationDate, required this.userId, required this.featureId}): super._();
+  const UserFeatureVoteEntityData({@JsonKey() this.id, @JsonKey(name: 'creation_date') required this.creationDate, @JsonKey(name: 'user_uid') required this.userId, @JsonKey(name: 'feature_id') required this.featureId}): super._();
   factory UserFeatureVoteEntityData.fromJson(Map<String, dynamic> json) => _$UserFeatureVoteEntityDataFromJson(json);
 
-@override@JsonKey(includeIfNull: false, toJson: Converters.id) final  String? id;
-@override@JsonKey(name: 'creation_date')@TimestampConverter() final  DateTime creationDate;
-@override final  String userId;
-@override final  String featureId;
+@override@JsonKey() final  String? id;
+@override@JsonKey(name: 'creation_date') final  DateTime creationDate;
+@override@JsonKey(name: 'user_uid') final  String userId;
+@override@JsonKey(name: 'feature_id') final  String featureId;
 
 /// Create a copy of UserFeatureVoteEntity
 /// with the given fields replaced by the non-null parameter values.
@@ -260,7 +260,7 @@ abstract mixin class $UserFeatureVoteEntityDataCopyWith<$Res> implements $UserFe
   factory $UserFeatureVoteEntityDataCopyWith(UserFeatureVoteEntityData value, $Res Function(UserFeatureVoteEntityData) _then) = _$UserFeatureVoteEntityDataCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(includeIfNull: false, toJson: Converters.id) String? id,@JsonKey(name: 'creation_date')@TimestampConverter() DateTime creationDate, String userId, String featureId
+@JsonKey() String? id,@JsonKey(name: 'creation_date') DateTime creationDate,@JsonKey(name: 'user_uid') String userId,@JsonKey(name: 'feature_id') String featureId
 });
 
 

@@ -1,35 +1,25 @@
-// ignore: depend_on_referenced_packages
 // ignore_for_file: invalid_annotation_target
 
-import 'package:apparence_kit/core/data/entities/json_converters.dart';
-// ignore: unused_import
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'notifications_entity.freezed.dart';
 part 'notifications_entity.g.dart';
 
-// ignore: constant_identifier_names
 enum NotificationTypes { WELCOME, OTHER, LINK }
 
 @freezed
 sealed class NotificationEntity with _$NotificationEntity {
   const factory NotificationEntity({
-    @JsonKey(includeIfNull: false, toJson: Converters.id) String? id,
-    required String title,
-    required String body,
-    @JsonKey(name: "creation_date")
-    @TimestampConverter()
-    required DateTime creationDate,
-    @JsonKey(name: "seen_date") @TimestampConverter() DateTime? readDate,
-    NotificationTypes? type,
-    Map<String, dynamic>? data,
-  }) = NotificationEntityData;
+    String? id,
+    @JsonKey(name: 'user_id') String? userId,
+    @JsonKey(name: 'title') required String title,
+    @JsonKey(name: 'creation_date') required DateTime creationDate,
+    @JsonKey(name: 'body') required String body,
+    @JsonKey(name: 'read_date') DateTime? readDate,
+    @JsonKey(name: 'type') NotificationTypes? type,
+    @JsonKey(name: 'data') Map<String, dynamic>? data,
+  }) = NotificationData;
 
-  const NotificationEntity._();
-
-  factory NotificationEntity.fromJson(String id, Map<String, dynamic> json) =>
-      _$NotificationEntityFromJson(json..['id'] = id);
-
-  // Map<String, dynamic> toJson() => _$NotificationEntityToJson(this);
+  factory NotificationEntity.fromJson(Map<String, Object?> json) =>
+      _$NotificationEntityFromJson(json);
 }

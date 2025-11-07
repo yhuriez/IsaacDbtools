@@ -1,81 +1,81 @@
-import 'dart:async';
+import 'dart:convert';
 
-import 'package:apparence_kit/firebase_options_dev.dart';
-import 'package:apparence_kit/modules/authentication/api/authentication_api_interface.dart';
-import 'package:apparence_kit/modules/authentication/repositories/exceptions/authentication_exceptions.dart';
-import 'package:cloud_functions/cloud_functions.dart';
+import 'package:apparence_kit/core/data/api/base_api_exceptions.dart';
+import 'package:apparence_kit/core/data/api/http_client.dart';
 import 'package:apparence_kit/core/data/entities/user_entity.dart';
 
-import 'package:firebase_auth/firebase_auth.dart';
-
+import 'package:apparence_kit/environnements.dart';
+import 'package:apparence_kit/modules/authentication/api/authentication_api_interface.dart';
+import 'package:apparence_kit/modules/authentication/repositories/exceptions/authentication_exceptions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:logger/logger.dart';
 
+
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 final authenticationApiProvider = Provider<AuthenticationApi>(
-  (ref) => FirebaseAuthenticationApi(
-    FirebaseAuth.instance, 
-    FirebaseFunctions.instanceFor(region: 'europe-west1'),
+  (ref) => SupabaseAuthenticationApi(
+    client: Supabase.instance.client,
+    environment: ref.watch(environmentProvider),
   ),
 );
 
-class FirebaseAuthenticationApi implements AuthenticationApi {
-  
-  final FirebaseAuth _auth;
-  
-  // ignore: unused_field - this is just to show you how to use Firebase Functions if needed
-  final FirebaseFunctions _firebaseFunctions;
-  
-  User? _user;
-  
-  bool hasInit = false;
+class SupabaseAuthenticationApi implements AuthenticationApi {
+  final SupabaseClient client;
+  final Environment environment;
+  final Logger _logger = Logger();
 
-  FirebaseAuthenticationApi(this._auth, this._firebaseFunctions);
+  SupabaseAuthenticationApi({
+    required this.client,
+    required this.environment,
+  });
 
   @override
-  Future<void> init() async {
-    _auth.userChanges().listen((event) {
-      if (!hasInit) {
-        hasInit = true;
-      }
-      _user = event;
-    });
-    while (!hasInit) {
-      await Future.delayed(const Duration(milliseconds: 500));
-    }
-  }
-
-  Stream<Credentials?> onAuthStateChange() {
-    return _auth.authStateChanges().map((user) {
-      if (user == null) {
-        return null;
-      }
-      return Credentials(
-        id: user.uid,
-        token: "",
-      );
-    });
-  }
+  Future<void> init() async {}
 
   @override
+  Future<void> recoverPassword(String email) {
+    return client.auth.resetPasswordForEmail(email);
+  }
+
   Future<Credentials?> get() async {
-    if (_user != null) {
-      return Future.value(Credentials(id: _user!.uid, token: ""));
+    final user = client.auth.currentUser;
+    if (user == null) {
+      return null;
     }
-    return null;
+    return Credentials(id: user.id, token: '');
   }
 
   @override
-  Future<Credentials> signinAnonymously() {
-    return _auth.signInAnonymously().then(
+  Future<Credentials> signup(String email, String password) async {
+    if (client.auth.currentUser?.isAnonymous == true) {
+      final res = await client.auth.updateUser(UserAttributes(email: email, password: password));
+      if (res.user == null) {
+        throw 'Error while updating user';
+      }
+      return Credentials(id: res.user!.id, token: '');
+    }
+    return client.auth
+        .signUp(
+          email: email,
+          password: password,
+        )
+        .then(
           (value) => Credentials(
-            id: value.user!.uid,
-            token: value.credential?.token.toString() ?? '',
+            id: value.user!.id,
+            token: value.session?.accessToken ?? '',
           ),
           onError: (error) {
-            Logger().e("Error while signing in anonymously: $error");
-            Logger().e(
-                "Please check you enabled anonymous sign-in in Firebase: https://firebase.google.com/docs/auth/flutter/anonymous-auth");
+            Logger().e("Error while signup: $error");
+            Logger().e('''
+==============================================================
+💡 Please check you enabled email authentication in Supabase 
+  (Supabase dashboard > Authentication > Providers > Email (enable it))
+  -> disable Confirm email as you are on mobile. You don't want a user to leave the app to confirm email.
+Note: wait a minute after enabling before trying again. It takes a bit of time to propagate.
+Second note: Ensure you installed database schema and policies : https://apparencekit.dev/docs/start/supabase-setup/
+==============================================================
+                ''');
             return error;
           },
         );
@@ -83,74 +83,38 @@ class FirebaseAuthenticationApi implements AuthenticationApi {
 
   @override
   Future<Credentials> signin(String email, String password) {
-    return _auth
-        .signInWithEmailAndPassword(email: email, password: password)
+    return client.auth
+        .signInWithPassword(
+          email: email,
+          password: password,
+        )
         .then(
           (value) => Credentials(
-            id: value.user!.uid,
-            token: value.credential?.token.toString() ?? '',
+            id: value.user!.id,
+            token: value.session?.accessToken ?? '',
           ),
         );
   }
 
   @override
-  Future<void> recoverPassword(String email) async {
-    await _auth.sendPasswordResetEmail(email: email);
-  }
-
-  @override
-  Future<void> signout() {
-    _user = null;
-    return _auth.signOut();
-  }
-
-  @override
-  Future<Credentials> signup(String email, String password) async {
-    if (_auth.currentUser == null) {
-      return _auth
-          .createUserWithEmailAndPassword(email: email, password: password)
-          .then(
-            (value) => Credentials(
-              id: value.user!.uid,
-              token: value.credential?.token.toString() ?? '',
-            ),
-          );
-    }
-    final credentials = EmailAuthProvider.credential(
-      email: email,
-      password: password,
-    );
-    final resultUser = await _auth.currentUser!.linkWithCredential(credentials);
-    return Credentials(
-      id: resultUser.user!.uid,
-      token: resultUser.credential?.token.toString() ?? '',
-    );
-  }
-
-  @override
-  Future<Credentials> signinWithGoogle() async {
-    throw UnimplementedError();
-  }
-
-  /// Sign up with Google and link the account to the current anonymous user.
-  /// The anonymous account will now be linked to the Google account.
-  /// The user can now sign in with the Google account.
-  /// His data will be preserved.
-  @override
-  Future<Credentials> signupFromAnonymousWithGoogle() async {
-    final googleProvider = GoogleAuthProvider();
-    googleProvider.addScope('email');
-    final credentials = await _auth.currentUser! //
-        .linkWithProvider(googleProvider);
-    return Credentials(
-      id: credentials.user!.uid,
-      token: credentials.credential?.token.toString() ?? '',
-    );
-  }
-
-  @override
-  Future<Credentials> signinWithGooglePlay() async {
-    throw UnimplementedError();
+  Future<Credentials> signinAnonymously() {
+    return client.auth.signInAnonymously().then(
+          (value) => Credentials(
+            id: value.user!.id,
+            token: value.session?.accessToken ?? '',
+          ),
+          onError: (error) {
+            Logger().e("Error while signing in anonymously: $error");
+            Logger().e('''
+==============================================================
+💡 Please check you enabled anonymous sign-in in Supabase 
+  (Supabase dashboard > project settings > Authentication > Allow anonymous sign-in (don't enable captcha)
+Note: wait a minute after enabling anonymous sign-in before trying again. It takes a bit of time to propagate.
+==============================================================
+                ''');
+            return error;
+          },
+        );
   }
 
   @override
@@ -158,136 +122,178 @@ class FirebaseAuthenticationApi implements AuthenticationApi {
     throw UnimplementedError();
   }
 
-  /// Sign up with Apple and link the account to the current anonymous user.
-  /// The anonymous account will now be linked to the Apple account.
-  /// The user can now sign in his Apple account on another device. 
-  /// His data will be preserved.
   @override
-  Future<Credentials> signupFromAnonymousWithApple() async {
-    final appleProvider = AppleAuthProvider();
-    appleProvider.addScope('email');
-    return _auth.currentUser!
-        .linkWithProvider(appleProvider)
-        .then((value) => Credentials(
-              id: value.user!.uid,
-              token: value.credential?.token.toString() ?? '',
-            ));
-  }
-
-  @override
-  Future<Credentials> signinWithFacebook() async {
+  Future<Credentials> signinWithFacebook() {
+    // TODO: implement signinWithFacebook
     throw UnimplementedError();
   }
 
   @override
-  Future<String> signinWithPhone(String phoneNumber) async {
-    final normalizedPhoneNumber = _normalizePhoneNumber(phoneNumber);
-    final completer = Completer<String>();
-
-    await _auth.verifyPhoneNumber(
-      phoneNumber: normalizedPhoneNumber,
-      verificationCompleted: (credentials) async {
-        await _auth.signInWithCredential(credentials);
-      },
-      verificationFailed: (FirebaseAuthException error) {
-        if (error.code == 'invalid-phone-number') {
-          completer.completeError(
-            PhoneAuthException(code: 0, message: 'Invalid phone number'),
-          );
-          return;
-        }
-        completer.completeError(
-          PhoneAuthException(code: 0, message: 'Unknown error: $error'),
-        );
-      },
-      codeSent: (String verificationId, int? resendToken) {
-        if (!completer.isCompleted) {
-          completer.complete(verificationId);
-        }
-      },
-      codeAutoRetrievalTimeout: (String verificationId) {
-        if (!completer.isCompleted) {
-          completer.completeError(
-            PhoneAuthException(code: 0, message: 'Code auto retrieval timeout'),
-          );
-        }
-      },
-    );
-
-    return completer.future;
+  Future<Credentials> signinWithGoogle() async {
+    throw UnimplementedError();
   }
 
   @override
-  Future<Credentials> verifyPhoneAuth(String verificationId, String otp) async {
-    final phoneProvider = PhoneAuthProvider.credential(
-      verificationId: verificationId,
-      smsCode: otp,
+  Future<Credentials> signinWithGooglePlay() {
+    // TODO: implement signinWithGooglePlay
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> signout() {
+    return client.auth.signOut();
+  }
+
+  
+  @override
+  Future<Credentials> signupFromAnonymousWithApple() async {
+    final credential = await SignInWithApple.getAppleIDCredential(
+      scopes: [ AppleIDAuthorizationScopes.email],
     );
-    return _auth
-        .signInWithCredential(phoneProvider)
-        .then((value) => Credentials(id: value.user!.uid, token: ''));
+    final response = await client.auth.linkIdentityWithIdToken(
+      provider: OAuthProvider.apple,
+      idToken: credential.identityToken!,
+    );
+    return Credentials(id: response.user!.id, token: response.session?.accessToken ?? '');
+  }
+
+  @override
+  Future<Credentials> signupFromAnonymousWithGoogle() async {
+    final scopes = ['email'];
+    // get the clientId your settings on google cloud console
+    // see : https://supabase.com/docs/guides/auth/social-login/auth-google?queryGroups=platform&platform=flutter-mobile
+    const iosClientId = '';
+    final googleSignIn = GoogleSignIn.instance;
+
+    await googleSignIn.initialize(clientId: iosClientId);
+    final googleUser = await googleSignIn.authenticate();
+    final googleAuth = googleUser.authentication;
+
+    final response = await client.auth.linkIdentityWithIdToken(
+      provider: OAuthProvider.google,
+      idToken: googleAuth.idToken!,
+    );
+    return Credentials(id: response.user!.id, token: response.session?.accessToken ?? '');
+  }
+  
+
+  @override
+  Future<String> signinWithPhone(String phoneNumber) async {
+    try {
+      _logger.d('Requesting OTP for phone number: $phoneNumber');
+      final normalizedPhone = _normalizePhoneNumber(phoneNumber);
+
+      await client.auth.signInWithOtp(
+        phone: normalizedPhone,
+      );
+
+      return normalizedPhone;
+    } catch (e) {
+      _logger.e('Error requesting phone authentication: $e');
+      throw ApiError(
+        code: 0,
+        message: 'Failed to send verification code: $e',
+      );
+    }
   }
 
   @override
   Future<String> updateAuthPhone(String phoneNumber) async {
-    final normalizedPhoneNumber = _normalizePhoneNumber(phoneNumber);
-    final completer = Completer<String>();
-    await _auth.verifyPhoneNumber(
-      phoneNumber: normalizedPhoneNumber,
-      verificationCompleted: (credentials) {
-        _auth.currentUser!.updatePhoneNumber(
-          PhoneAuthProvider.credential(
-            verificationId: credentials.verificationId!,
-            smsCode: credentials.smsCode!,
-          ),
-        );
-      },
-      verificationFailed: (FirebaseAuthException error) {
-        if (error.code == 'invalid-phone-number') {
-          completer.completeError(
-            PhoneAuthException(code: 0, message: 'Invalid phone number'),
-          );
-          return;
-        }
-        if (error.code == 'too-many-requests') {
-          completer.completeError(PhoneAlreadyLinkedException());
-          return;
-        }
-        completer.completeError(
-          PhoneAuthException(code: 0, message: 'Unknown error: $error'),
-        );
-      },
-      codeSent: (String verificationId, int? resendToken) {
-        completer.complete(verificationId);
-      },
-      codeAutoRetrievalTimeout: (String verificationId) {
-        if (!completer.isCompleted) {
-          completer.completeError(
-            PhoneAuthException(code: 0, message: 'Code auto retrieval timeout'),
-          );
-        }
-      },
-    );
-    return completer.future;
+    final user = client.auth.currentUser;
+    if (user == null) {
+      throw ApiError(
+        code: 401,
+        message: 'User not found',
+      );
+    }
+    try {
+      final normalizedPhone = _normalizePhoneNumber(phoneNumber);
+      await client.auth.updateUser(UserAttributes(phone: normalizedPhone));
+      return normalizedPhone;
+    } on AuthException catch (e) {
+      final code = e.code;
+      _logger.e('Error updating phone number: $code');
+      if (code == 'phone_exists') {
+        throw PhoneAlreadyLinkedException();
+      }
+      throw ApiError(
+        code: 401,
+        message: 'Failed to update phone number: $e',
+      );
+    } catch (e) {
+      _logger.e('Error updating phone number: $e');
+      throw ApiError(
+        code: 0,
+        message: 'Failed to update phone number: $e',
+      );
+    }
   }
 
   @override
-  Future<Credentials> confirmLinkPhoneAuth(String verificationId, String otp) {
-    return _auth.currentUser!
-        .updatePhoneNumber(
-          PhoneAuthProvider.credential(
-            verificationId: verificationId,
-            smsCode: otp,
-          ),
-        )
-        .catchError((error) {
-          if (error is FirebaseAuthException &&
-              error.code == 'credential-already-in-use') {
-            throw PhoneAlreadyLinkedException();
-          }
-          throw "failed_to_confirm_link_phone_auth";
-        })
-        .then((value) => Credentials(id: _user!.uid, token: ''));
+  Future<Credentials> confirmLinkPhoneAuth(
+    String verificationId,
+    String otp,
+  ) async {
+    try {
+      _logger.d('confirmLinkPhoneAuth OTP for phone: $verificationId');
+      final phoneNumber = verificationId;
+
+      final res = await client.auth.verifyOTP(
+        phone: phoneNumber,
+        token: otp,
+        type: OtpType.phoneChange,
+      );
+
+      if (res.user == null) {
+        throw ApiError(
+          code: 401,
+          message: 'Verification failed. Invalid OTP code.',
+        );
+      }
+
+      return Credentials(
+        id: res.user!.id,
+        token: res.session?.accessToken ?? '',
+      );
+    } catch (e) {
+      _logger.e('Error verifying phone OTP: $e');
+      throw ApiError(
+        code: 401,
+        message: 'Failed to verify OTP: $e',
+      );
+    }
+  }
+
+  @override
+  Future<Credentials> verifyPhoneAuth(String verificationId, String otp) async {
+    try {
+      _logger.d('Verifying OTP for phone: $verificationId');
+      final phoneNumber = verificationId;
+
+      final res = await client.auth.verifyOTP(
+        phone: phoneNumber,
+        token: otp,
+        type: OtpType.sms,
+      );
+
+      if (res.user == null) {
+        throw ApiError(
+          code: 401,
+          message: 'Verification failed. Invalid OTP code.',
+        );
+      }
+
+      return Credentials(
+        id: res.user!.id,
+        token: res.session?.accessToken ?? '',
+      );
+    } catch (e) {
+      _logger.e('Error verifying phone OTP: $e');
+      throw ApiError(
+        code: 401,
+        message: 'Failed to verify OTP: $e',
+      );
+    }
   }
 
   String _normalizePhoneNumber(String phoneNumber) {

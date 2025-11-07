@@ -9,20 +9,18 @@ part of 'user_feature_request_entity.dart';
 UserFeatureRequestEntityData _$UserFeatureRequestEntityDataFromJson(Map json) =>
     UserFeatureRequestEntityData(
       id: json['id'] as String?,
-      creationDate: const TimestampConverter().fromJson(
-        json['creation_date'] as Timestamp,
-      ),
+      creationDate: DateTime.parse(json['creation_date'] as String),
       title: json['title'] as String,
       description: json['description'] as String,
-      userId: json['userId'] as String,
+      userId: json['user_uid'] as String,
     );
 
 Map<String, dynamic> _$UserFeatureRequestEntityDataToJson(
   UserFeatureRequestEntityData instance,
 ) => <String, dynamic>{
-  'id': ?Converters.id(instance.id),
-  'creation_date': const TimestampConverter().toJson(instance.creationDate),
+  'id': instance.id,
+  'creation_date': instance.creationDate.toIso8601String(),
   'title': instance.title,
   'description': instance.description,
-  'userId': instance.userId,
+  'user_uid': instance.userId,
 };

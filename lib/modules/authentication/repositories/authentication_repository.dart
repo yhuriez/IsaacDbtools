@@ -249,8 +249,8 @@ class HttpAuthenticationRepository implements AuthenticationRepository {
   }
 
   @override
-  Future<Credentials?> get() => _authenticationApi.get();
   
+  Future<Credentials?> get() => _authenticationApi.get();
   
 
   @override

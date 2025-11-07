@@ -22,7 +22,7 @@ FeatureRequestEntity _$FeatureRequestEntityFromJson(
 /// @nodoc
 mixin _$FeatureRequestEntity {
 
-@JsonKey(includeIfNull: false, toJson: Converters.id) String? get id;@TimestampConverter() DateTime get creationDate;@TimestampConverter() DateTime get lastUpdateDate; Map<String, String> get title; Map<String, String> get description; int get votes; bool get active;
+@JsonKey() String? get id;@JsonKey(name: "creation_date") DateTime get creationDate;@JsonKey(name: "last_update_date") DateTime get lastUpdateDate; Map<String, String> get title; Map<String, String> get description; int get votes; bool get active;
 /// Create a copy of FeatureRequestEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -55,7 +55,7 @@ abstract mixin class $FeatureRequestEntityCopyWith<$Res>  {
   factory $FeatureRequestEntityCopyWith(FeatureRequestEntity value, $Res Function(FeatureRequestEntity) _then) = _$FeatureRequestEntityCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(includeIfNull: false, toJson: Converters.id) String? id,@TimestampConverter() DateTime creationDate,@TimestampConverter() DateTime lastUpdateDate, Map<String, String> title, Map<String, String> description, int votes, bool active
+@JsonKey() String? id,@JsonKey(name: "creation_date") DateTime creationDate,@JsonKey(name: "last_update_date") DateTime lastUpdateDate, Map<String, String> title, Map<String, String> description, int votes, bool active
 });
 
 
@@ -163,7 +163,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false, toJson: Converters.id)  String? id, @TimestampConverter()  DateTime creationDate, @TimestampConverter()  DateTime lastUpdateDate,  Map<String, String> title,  Map<String, String> description,  int votes,  bool active)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey()  String? id, @JsonKey(name: "creation_date")  DateTime creationDate, @JsonKey(name: "last_update_date")  DateTime lastUpdateDate,  Map<String, String> title,  Map<String, String> description,  int votes,  bool active)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case FeatureRequestEntityData() when $default != null:
 return $default(_that.id,_that.creationDate,_that.lastUpdateDate,_that.title,_that.description,_that.votes,_that.active);case _:
@@ -184,7 +184,7 @@ return $default(_that.id,_that.creationDate,_that.lastUpdateDate,_that.title,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false, toJson: Converters.id)  String? id, @TimestampConverter()  DateTime creationDate, @TimestampConverter()  DateTime lastUpdateDate,  Map<String, String> title,  Map<String, String> description,  int votes,  bool active)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey()  String? id, @JsonKey(name: "creation_date")  DateTime creationDate, @JsonKey(name: "last_update_date")  DateTime lastUpdateDate,  Map<String, String> title,  Map<String, String> description,  int votes,  bool active)  $default,) {final _that = this;
 switch (_that) {
 case FeatureRequestEntityData():
 return $default(_that.id,_that.creationDate,_that.lastUpdateDate,_that.title,_that.description,_that.votes,_that.active);}
@@ -201,7 +201,7 @@ return $default(_that.id,_that.creationDate,_that.lastUpdateDate,_that.title,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeIfNull: false, toJson: Converters.id)  String? id, @TimestampConverter()  DateTime creationDate, @TimestampConverter()  DateTime lastUpdateDate,  Map<String, String> title,  Map<String, String> description,  int votes,  bool active)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey()  String? id, @JsonKey(name: "creation_date")  DateTime creationDate, @JsonKey(name: "last_update_date")  DateTime lastUpdateDate,  Map<String, String> title,  Map<String, String> description,  int votes,  bool active)?  $default,) {final _that = this;
 switch (_that) {
 case FeatureRequestEntityData() when $default != null:
 return $default(_that.id,_that.creationDate,_that.lastUpdateDate,_that.title,_that.description,_that.votes,_that.active);case _:
@@ -216,12 +216,12 @@ return $default(_that.id,_that.creationDate,_that.lastUpdateDate,_that.title,_th
 @JsonSerializable()
 
 class FeatureRequestEntityData extends FeatureRequestEntity {
-  const FeatureRequestEntityData({@JsonKey(includeIfNull: false, toJson: Converters.id) this.id, @TimestampConverter() required this.creationDate, @TimestampConverter() required this.lastUpdateDate, required final  Map<String, String> title, required final  Map<String, String> description, required this.votes, required this.active}): _title = title,_description = description,super._();
+  const FeatureRequestEntityData({@JsonKey() this.id, @JsonKey(name: "creation_date") required this.creationDate, @JsonKey(name: "last_update_date") required this.lastUpdateDate, required final  Map<String, String> title, required final  Map<String, String> description, required this.votes, required this.active}): _title = title,_description = description,super._();
   factory FeatureRequestEntityData.fromJson(Map<String, dynamic> json) => _$FeatureRequestEntityDataFromJson(json);
 
-@override@JsonKey(includeIfNull: false, toJson: Converters.id) final  String? id;
-@override@TimestampConverter() final  DateTime creationDate;
-@override@TimestampConverter() final  DateTime lastUpdateDate;
+@override@JsonKey() final  String? id;
+@override@JsonKey(name: "creation_date") final  DateTime creationDate;
+@override@JsonKey(name: "last_update_date") final  DateTime lastUpdateDate;
  final  Map<String, String> _title;
 @override Map<String, String> get title {
   if (_title is EqualUnmodifiableMapView) return _title;
@@ -272,7 +272,7 @@ abstract mixin class $FeatureRequestEntityDataCopyWith<$Res> implements $Feature
   factory $FeatureRequestEntityDataCopyWith(FeatureRequestEntityData value, $Res Function(FeatureRequestEntityData) _then) = _$FeatureRequestEntityDataCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(includeIfNull: false, toJson: Converters.id) String? id,@TimestampConverter() DateTime creationDate,@TimestampConverter() DateTime lastUpdateDate, Map<String, String> title, Map<String, String> description, int votes, bool active
+@JsonKey() String? id,@JsonKey(name: "creation_date") DateTime creationDate,@JsonKey(name: "last_update_date") DateTime lastUpdateDate, Map<String, String> title, Map<String, String> description, int votes, bool active
 });
 
 

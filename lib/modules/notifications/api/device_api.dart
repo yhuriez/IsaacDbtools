@@ -1,12 +1,12 @@
 import 'dart:async';
-import 'package:universal_io/io.dart';
 
 import 'package:apparence_kit/core/data/api/base_api_exceptions.dart';
 import 'package:apparence_kit/modules/notifications/api/entities/device_entity.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_app_installations/firebase_app_installations.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:universal_io/io.dart';
 
 abstract class DeviceApi {
   /// We use a unique id for the device / installation
@@ -39,50 +39,25 @@ typedef OnTokenRefresh = void Function(String token);
 
 final deviceApiProvider = Provider<DeviceApi>(
   (ref) => FirebaseDeviceApi(
+    client: Supabase.instance.client,
     messaging: FirebaseMessaging.instance,
     installations: FirebaseInstallations.instance,
-    client: FirebaseFirestore.instance,
   ),
 );
 
 class FirebaseDeviceApi implements DeviceApi {
+  final SupabaseClient _client;
   final FirebaseMessaging _messaging;
-  final FirebaseFirestore _client;
   final FirebaseInstallations _installations;
   StreamSubscription? _onTokenRefreshSubscription;
 
   FirebaseDeviceApi({
-    required FirebaseFirestore client,
+    required SupabaseClient client,
     required FirebaseMessaging messaging,
     required FirebaseInstallations installations,
-  })  : _messaging = messaging,
-        _client = client,
+  })  : _client = client,
+        _messaging = messaging,
         _installations = installations;
-
-  CollectionReference<DeviceEntity?> _collection(String userId) => _client
-      .collection('users')
-      .doc(userId)
-      .collection('devices')
-      .withConverter(
-        fromFirestore: (snapshot, _) {
-          if (snapshot.exists) {
-            return DeviceEntity.fromJson(snapshot.id, snapshot.data()!);
-          }
-          return null;
-        },
-        toFirestore: (data, _) => data!.toJson(),
-      );
-
-  Query<DeviceEntity?> get _group =>
-      _client.collectionGroup('devices').withConverter(
-            fromFirestore: (snapshot, _) {
-              if (snapshot.exists) {
-                return DeviceEntity.fromJson(snapshot.id, snapshot.data()!);
-              }
-              return null;
-            },
-            toFirestore: (data, _) => data!.toJson(),
-          );
 
   @override
   Future<DeviceEntity> get() async {
@@ -110,8 +85,12 @@ class FirebaseDeviceApi implements DeviceApi {
   @override
   Future<DeviceEntity> register(String userId, DeviceEntity device) async {
     try {
-      await _collection(userId).doc(device.installationId).set(device);
-      return device;
+      final deviceCpy = device.copyWith(userId: userId);
+      final result = await _client
+          .from('devices') //
+          .insert(deviceCpy.toJson())
+          .select();
+      return DeviceEntity.fromJson(result.first);
     } catch (e, trace) {
       throw ApiError(
         code: 0,
@@ -123,17 +102,12 @@ class FirebaseDeviceApi implements DeviceApi {
   @override
   Future<DeviceEntity> update(DeviceEntity device) async {
     try {
-      final doc = await _group
-          .where("installationId", isEqualTo: device.installationId)
-          .get();
-      if (doc.docs.isEmpty) {
-        throw ApiError(
-          code: 0,
-          message: 'Device not found',
-        );
-      }
-      await doc.docs.first.reference.set(device);
-      return device;
+      final result = await _client
+          .from('devices') //
+          .update(device.toJson())
+          .eq('installation_id', device.installationId)
+          .select();
+      return DeviceEntity.fromJson(result.first);
     } catch (e, trace) {
       throw ApiError(
         code: 0,
@@ -143,9 +117,12 @@ class FirebaseDeviceApi implements DeviceApi {
   }
 
   @override
-  Future<void> unregister(String userId, String deviceId) async {
+  Future<void> unregister(String userId, String installationId) async {
     try {
-      await _collection(userId).doc(deviceId).delete();
+      await _client
+          .from('devices') //
+          .delete()
+          .eq('installation_id', installationId);
     } catch (e) {
       throw ApiError(
         code: 0,

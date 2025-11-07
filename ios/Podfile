@@ -31,9 +31,9 @@ target 'Runner' do
   use_frameworks!
   use_modular_headers!
 
-  # Precompiled Firestore iOS SDK to speed up firebase - see https://github.com/invertase/firestore-ios-sdk-frameworks 
-  # Here is the latest version https://github.com/firebase/flutterfire/blob/master/packages/firebase_core/firebase_core/ios/firebase_sdk_version.rb 
-  pod 'FirebaseFirestore', :git => 'https://github.com/invertase/firestore-ios-sdk-frameworks.git', :tag => '11.10.0'
+  
+  
+  
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
   target 'RunnerTests' do

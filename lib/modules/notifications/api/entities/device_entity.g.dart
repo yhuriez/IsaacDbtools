@@ -8,13 +8,10 @@ part of 'device_entity.dart';
 
 DeviceEntityData _$DeviceEntityDataFromJson(Map json) => DeviceEntityData(
   id: json['id'] as String?,
-  creationDate: const TimestampConverter().fromJson(
-    json['creationDate'] as Timestamp,
-  ),
-  lastUpdateDate: const TimestampConverter().fromJson(
-    json['lastUpdateDate'] as Timestamp,
-  ),
-  installationId: json['installationId'] as String,
+  userId: json['user_id'] as String?,
+  creationDate: DateTime.parse(json['creation_date'] as String),
+  lastUpdateDate: DateTime.parse(json['last_update_date'] as String),
+  installationId: json['installation_id'] as String,
   token: json['token'] as String,
   operatingSystem: $enumDecode(
     _$OperatingSystemEnumMap,
@@ -22,16 +19,16 @@ DeviceEntityData _$DeviceEntityDataFromJson(Map json) => DeviceEntityData(
   ),
 );
 
-Map<String, dynamic> _$DeviceEntityDataToJson(
-  DeviceEntityData instance,
-) => <String, dynamic>{
-  'id': ?instance.id,
-  'creationDate': const TimestampConverter().toJson(instance.creationDate),
-  'lastUpdateDate': const TimestampConverter().toJson(instance.lastUpdateDate),
-  'installationId': instance.installationId,
-  'token': instance.token,
-  'operatingSystem': _$OperatingSystemEnumMap[instance.operatingSystem]!,
-};
+Map<String, dynamic> _$DeviceEntityDataToJson(DeviceEntityData instance) =>
+    <String, dynamic>{
+      'id': ?instance.id,
+      'user_id': instance.userId,
+      'creation_date': instance.creationDate.toIso8601String(),
+      'last_update_date': instance.lastUpdateDate.toIso8601String(),
+      'installation_id': instance.installationId,
+      'token': instance.token,
+      'operatingSystem': _$OperatingSystemEnumMap[instance.operatingSystem]!,
+    };
 
 const _$OperatingSystemEnumMap = {
   OperatingSystem.ios: 'ios',

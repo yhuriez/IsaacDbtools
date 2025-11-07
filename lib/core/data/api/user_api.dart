@@ -4,81 +4,96 @@ import 'package:apparence_kit/core/data/api/base_api_exceptions.dart';
 import 'package:apparence_kit/core/data/api/storage_api.dart';
 import 'package:apparence_kit/core/data/entities/upload_result.dart';
 import 'package:apparence_kit/core/data/entities/user_entity.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:logger/logger.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 final userApiProvider = Provider<UserApi>(
   (ref) => UserApi(
-    client: FirebaseFirestore.instance,
-    firebaseFunctions: FirebaseFunctions.instanceFor(region: 'europe-west1'), // TODO get region from environment
+    client: Supabase.instance.client,
     storageApi: ref.read(storageApiProvider),
   ),
 );
 
 class UserApi {
-  final FirebaseFirestore _client;
-  final FirebaseFunctions _firebaseFunctions;
-  final Logger _logger;
+  final SupabaseClient _client;
   final StorageApi _storageApi;
 
   UserApi({
-    required FirebaseFirestore client,
-    required FirebaseFunctions firebaseFunctions,
+    required SupabaseClient client,
     required StorageApi storageApi,
-  })  : _client = client,
-        _logger = Logger(),
-        _firebaseFunctions = firebaseFunctions,_storageApi = storageApi;
+  }) : _client = client,_storageApi = storageApi;
 
-  CollectionReference<UserEntity?> get _collection =>
-      _client.collection('users').withConverter(
-            fromFirestore: (snapshot, _) {
-              if (snapshot.exists) {
-                return UserEntity.fromJson(snapshot.id, snapshot.data()!);
-              }
-              return null;
-            },
-            toFirestore: (data, _) => data!.toJson(),
-          );
-
-  Future<UserEntity?> get(String id) {
-    return _collection.doc(id).get().then((value) => value.data());
+  Future<UserEntity?> get(String id) async {
+    try {
+      final res = await _client
+          .from('users') //
+          .select()
+          .eq('id', id);
+      if (res.isEmpty) {
+        return null;
+      }
+      return UserEntity.fromJson(res.first);
+    } catch (e, stacktrace) {
+      throw ApiError(
+        code: 0,
+        message: '$e: $stacktrace',
+      );
+    }
   }
 
-  Future<void> update(UserEntity user) {
-    final data = user.toJson();
-    data.removeWhere((key, value) => value == null);
-    return _collection.doc(user.id).update(data);
+  Future<void> update(UserEntity user) async {
+    try {
+      await _client
+          .from('users') //
+          .update(user.toJson())
+          .eq('id', user.id!);
+    } catch (e, stacktrace) {
+      throw ApiError(
+        code: 0,
+        message: '$e: $stacktrace',
+      );
+    }
   }
 
-  Future<void> delete(String id) {
-    return _collection.doc(id).delete();
+  Future<void> delete(String userId) async {
+    try {
+      await _client
+          .from('users') //
+          .delete()
+          .eq('id', userId);
+    } catch (e, stacktrace) {
+      throw ApiError(
+        code: 0,
+        message: '$e: $stacktrace',
+      );
+    }
   }
 
-
-  /// Delete the current user account
-  /// As you can't delete a user authentification from the client
-  /// we use a cloud function to delete the user
-  /// This is required to publish any mobile app on the store (apple, google)
-  /// User has to be able to delete their account
   Future<void> deleteMe() async {
     try {
-      final callable = _firebaseFunctions.httpsCallable(
-        'authFunctions-deleteUserAccount',
+      await _client
+          .from('users')
+          .delete()
+          .eq('id', _client.auth.currentUser!.id);
+    } catch (e, stacktrace) {
+      throw ApiError(
+        code: 0,
+        message: '$e: $stacktrace',
       );
-      await callable.call();
-    } catch (err, stacktrace) {
-      _logger.e("delete user error $err", stackTrace: stacktrace);
-      throw ApiError(message: "Error while deleting user");
     }
   }
 
   Future<void> create(UserEntity user) async {
-    if (user.id == null) {
-      throw Exception('User id cannot be null');
+    try {
+      await _client
+          .from('users') //
+          .insert([user.toJson()]);
+    } catch (e, stacktrace) {
+      throw ApiError(
+        code: 0,
+        message: '$e: $stacktrace',
+      );
     }
-    await _collection.doc(user.id).set(user);
   }
 
   Stream<UploadResult> updateAvatar(
@@ -93,9 +108,10 @@ class UserApi {
     );
     await for (final res in task) {
       if (res case UploadResultCompleted()) {
-        await _collection.doc(userId).update({
-          "avatarPath": res.imagePublicUrl,
-        });
+        await _client
+            .from('users') //
+            .update({'avatarPath': res.imagePublicUrl}) //
+            .eq('id', userId);
       }
       yield res;
     }

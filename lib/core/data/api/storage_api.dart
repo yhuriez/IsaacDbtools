@@ -2,17 +2,19 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:apparence_kit/core/data/entities/upload_result.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:path_provider/path_provider.dart';
-import 'package:universal_io/io.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 final storageApiProvider = Provider<StorageApi>(
-  (ref) => FirebaseStorageApi(),
+  (ref) => SupabaseStorageApi(
+    client: Supabase.instance.client,
+    storageBucket: 'apparencekit', // TODO : replace with your storage bucket
+  ),
 );
 
-abstract class StorageApi {
+class StorageApi {
+  StorageApi();
+
   /// upload a file to firebase storage
   /// and return a stream of the upload progress
   Stream<UploadResult> uploadData(
@@ -21,101 +23,63 @@ abstract class StorageApi {
     String filename, {
     String? mimeType, // ex 'image/jpg'
     bool isPublic = true,
-  });
+  }) async* {
+    throw UnimplementedError();
+  }
 
-  /// request to delete a file from path
-  Future<void> deleteFile(String? path);
+  Future<void> deleteFile(String? imagePath) async {
+    throw UnimplementedError();
+  }
 }
 
-class FirebaseStorageApi implements StorageApi {
-  FirebaseStorageApi();
+class SupabaseStorageApi implements StorageApi {
+  final SupabaseClient _client;
+  final String _storageBucket;
+
+  SupabaseStorageApi({
+    required SupabaseClient client,
+    required String storageBucket,
+  })  : _client = client,
+        _storageBucket = storageBucket;
+
+  @override
+  Future<void> deleteFile(String? imagePath) {
+    if (imagePath == null) {
+      return Future.value();
+    }
+    return _client.storage.from(_storageBucket).remove([imagePath]);
+  }
 
   @override
   Stream<UploadResult> uploadData(
     Uint8List data,
     String folder,
     String filename, {
-    String? mimeType, // ex 'image/jpg'
+    String? mimeType,
     bool isPublic = true,
   }) async* {
-    final ref = FirebaseStorage.instance
-        .ref() //
-        .child(folder) //
-        .child('/$filename');
-    final metadata = SettableMetadata(
-      contentType: mimeType,
-    );
-    final uploadTask = ref.putData(data, metadata);
-    yield* uploadTask.snapshotEvents.transform(StreamTransformer.fromHandlers(
-      handleData: (event, sink) {
-        final progress = event.bytesTransferred / event.totalBytes;
-        sink.add(UploadResultProgress(progress));
-        if (event.bytesTransferred == event.totalBytes) {
-          sink.close();
-        }
-      },
-      handleError: (error, stackTrace, sink) {
-        sink.addError(error);
-      },
-      handleDone: (sink) {
-        sink.close();
-      },
-    ));
-    final imagePath = uploadTask.snapshot.ref.fullPath;
+    final path = '$folder/$filename';
+    yield UploadResultProgress(0);
+    final result = await _client.storage.from(_storageBucket).uploadBinary(
+          path,
+          data,
+          retryAttempts: 3,
+          fileOptions: FileOptions(contentType: mimeType, upsert: true),
+        );
     if (!isPublic) {
       yield UploadResultCompleted(
-        imagePath: imagePath,
+        imagePath: result,
         imagePublicUrl: '',
       );
-      return;
     }
     // wait a bit to be sure the file is uploaded (could fire error if too fast)
     await Future.delayed(const Duration(seconds: 1));
-    final publicUrl = await FirebaseStorage.instance //
-        .ref(imagePath)
-        .getDownloadURL();
+    final publicUrl = await _client.storage
+        .from(_storageBucket) //
+        .createSignedUrl(path, 0);
     yield UploadResultCompleted(
-      imagePath: imagePath,
+      imagePath: result,
       imagePublicUrl: publicUrl,
     );
-  }
-
-  /// generate a public url for a file
-  /// without this function, the url is only accessible by the app
-  Future<UploadResultCompleted> generatePublicUrl(String path) {
-    return FirebaseStorage.instance
-        .ref(path)
-        .getDownloadURL()
-        .then((value) => UploadResultCompleted(
-              imagePath: path,
-              imagePublicUrl: value,
-            ));
-  }
-
-  Stream<TaskSnapshot> downloadFile(String path) async* {
-    // if (await Permission.storage.request().isDenied) {
-    //   throw "Vous devez accepter la permission d'écrire";
-    // }
-    final fileRef = FirebaseStorage.instance.ref().child(path);
-    final fileName = fileRef.name;
-    Directory directory;
-    if (Platform.isAndroid) {
-      directory = Directory("/storage/emulated/0/Download");
-    } else {
-      directory = (await getExternalStorageDirectory())!;
-    }
-    final File destinationFile = File('${directory.path}/$fileName');
-    if (destinationFile.existsSync()) {
-      destinationFile.deleteSync();
-    }
-    destinationFile.createSync();
-    final task = fileRef.writeToFile(destinationFile);
-    yield* task.asStream();
-  }
-
-  @override
-  Future<void> deleteFile(String? path) async {
-    final ref = FirebaseStorage.instance.ref(path);
-    await ref.delete();
   }
 }

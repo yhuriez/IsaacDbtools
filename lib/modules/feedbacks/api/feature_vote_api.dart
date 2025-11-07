@@ -1,66 +1,85 @@
+import 'package:apparence_kit/core/data/api/base_api_exceptions.dart';
 import 'package:apparence_kit/modules/feedbacks/api/entities/feature_vote_entity.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:logger/logger.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 final featureVoteApiProvider = Provider<FeatureVoteApi>(
   (ref) => FeatureVoteApi(
-    client: FirebaseFirestore.instance,
+    client: Supabase.instance.client,
   ),
 );
 
+const _kFeatureVoteTable = 'feature_votes';
+
 class FeatureVoteApi {
-  final FirebaseFirestore _client;
+  final SupabaseClient _client;
 
   FeatureVoteApi({
-    required FirebaseFirestore client,
+    required SupabaseClient client,
   }) : _client = client;
 
-  CollectionReference<UserFeatureVoteEntity?> _featureVoteCollection(
-          String featureId) =>
-      _client
-          .collection('feature_requests')
-          .doc(featureId)
-          .collection('votes')
-          .withConverter(
-            fromFirestore: (snapshot, _) {
-              if (snapshot.exists) {
-                return UserFeatureVoteEntity.fromJson(
-                    snapshot.id, snapshot.data()!);
-              }
-              return null;
-            },
-            toFirestore: (data, _) => data!.toJson(),
-          );
-
-  Query<UserFeatureVoteEntity?> get collectionGroup =>
-      _client.collectionGroup('votes').withConverter(
-            fromFirestore: (snapshot, _) {
-              if (snapshot.exists) {
-                return UserFeatureVoteEntity.fromJson(
-                    snapshot.id, snapshot.data()!);
-              }
-              return null;
-            },
-            toFirestore: (data, _) => data!.toJson(),
-          );
-
   Future<List<UserFeatureVoteEntity>> getUserVotes(String userId) async {
-    final snapshot =
-        await collectionGroup.where('userId', isEqualTo: userId).get();
-    return snapshot.docs.map((e) => e.data()!).toList();
+    try {
+      final res = await _client
+          .from(_kFeatureVoteTable)
+          .select()
+          .eq('user_uid', userId);
+      if (res.isEmpty) {
+        return [];
+      }
+      return res.map((e) => UserFeatureVoteEntity.fromJson(e)).toList();
+    } catch (e, stacktrace) {
+      Logger().e('$e: $stacktrace');
+      throw ApiError(
+        code: 0,
+        message: '$e: $stacktrace',
+      );
+    }
   }
 
   Future<UserFeatureVoteEntity> create(String userId, String featureId) async {
-    final result = UserFeatureVoteEntity(
-      userId: userId,
-      creationDate: DateTime.now(),
-      featureId: featureId,
-    );
-    final ref = await _featureVoteCollection(featureId).add(result);
-    return result.copyWith(id: ref.id);
+    try {
+      final res = await _client
+          .from(_kFeatureVoteTable)
+          .upsert(
+            UserFeatureVoteEntity(
+              creationDate: DateTime.now(),
+              userId: userId,
+              featureId: featureId,
+            ).toJson()
+              ..remove('id'),
+          )
+          .select();
+      if (res.isEmpty) {
+        throw ApiError(
+          code: 0,
+          message: 'Failed to create vote',
+        );
+      }
+      return UserFeatureVoteEntity.fromJson(res.first);
+    } catch (e, stacktrace) {
+      Logger().e('$e: $stacktrace');
+      throw ApiError(
+        code: 0,
+        message: '$e: $stacktrace',
+      );
+    }
   }
 
   Future<void> delete(String featureId, String voteId) async {
-    await _featureVoteCollection(featureId).doc(voteId).delete();
+    try {
+      await _client
+          .from(_kFeatureVoteTable)
+          .delete()
+          .eq('id', voteId)
+          .eq('feature_id', featureId);
+    } catch (e, stacktrace) {
+      Logger().e('$e: $stacktrace');
+      throw ApiError(
+        code: 0,
+        message: '$e: $stacktrace',
+      );
+    }
   }
 }

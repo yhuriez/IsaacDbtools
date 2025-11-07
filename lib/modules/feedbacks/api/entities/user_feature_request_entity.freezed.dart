@@ -22,7 +22,7 @@ UserFeatureRequestEntity _$UserFeatureRequestEntityFromJson(
 /// @nodoc
 mixin _$UserFeatureRequestEntity {
 
-@JsonKey(includeIfNull: false, toJson: Converters.id) String? get id;@JsonKey(name: 'creation_date')@TimestampConverter() DateTime get creationDate; String get title; String get description; String get userId;
+@JsonKey() String? get id;@JsonKey(name: 'creation_date') DateTime get creationDate; String get title; String get description;@JsonKey(name: 'user_uid') String get userId;
 /// Create a copy of UserFeatureRequestEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -55,7 +55,7 @@ abstract mixin class $UserFeatureRequestEntityCopyWith<$Res>  {
   factory $UserFeatureRequestEntityCopyWith(UserFeatureRequestEntity value, $Res Function(UserFeatureRequestEntity) _then) = _$UserFeatureRequestEntityCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(includeIfNull: false, toJson: Converters.id) String? id,@JsonKey(name: 'creation_date')@TimestampConverter() DateTime creationDate, String title, String description, String userId
+@JsonKey() String? id,@JsonKey(name: 'creation_date') DateTime creationDate, String title, String description,@JsonKey(name: 'user_uid') String userId
 });
 
 
@@ -164,7 +164,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false, toJson: Converters.id)  String? id, @JsonKey(name: 'creation_date')@TimestampConverter()  DateTime creationDate,  String title,  String description,  String userId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey()  String? id, @JsonKey(name: 'creation_date')  DateTime creationDate,  String title,  String description, @JsonKey(name: 'user_uid')  String userId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case UserFeatureRequestEntityData() when $default != null:
 return $default(_that.id,_that.creationDate,_that.title,_that.description,_that.userId);case _:
@@ -185,7 +185,7 @@ return $default(_that.id,_that.creationDate,_that.title,_that.description,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false, toJson: Converters.id)  String? id, @JsonKey(name: 'creation_date')@TimestampConverter()  DateTime creationDate,  String title,  String description,  String userId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey()  String? id, @JsonKey(name: 'creation_date')  DateTime creationDate,  String title,  String description, @JsonKey(name: 'user_uid')  String userId)  $default,) {final _that = this;
 switch (_that) {
 case UserFeatureRequestEntityData():
 return $default(_that.id,_that.creationDate,_that.title,_that.description,_that.userId);case _:
@@ -205,7 +205,7 @@ return $default(_that.id,_that.creationDate,_that.title,_that.description,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeIfNull: false, toJson: Converters.id)  String? id, @JsonKey(name: 'creation_date')@TimestampConverter()  DateTime creationDate,  String title,  String description,  String userId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey()  String? id, @JsonKey(name: 'creation_date')  DateTime creationDate,  String title,  String description, @JsonKey(name: 'user_uid')  String userId)?  $default,) {final _that = this;
 switch (_that) {
 case UserFeatureRequestEntityData() when $default != null:
 return $default(_that.id,_that.creationDate,_that.title,_that.description,_that.userId);case _:
@@ -220,14 +220,14 @@ return $default(_that.id,_that.creationDate,_that.title,_that.description,_that.
 @JsonSerializable()
 
 class UserFeatureRequestEntityData extends UserFeatureRequestEntity {
-  const UserFeatureRequestEntityData({@JsonKey(includeIfNull: false, toJson: Converters.id) this.id, @JsonKey(name: 'creation_date')@TimestampConverter() required this.creationDate, required this.title, required this.description, required this.userId}): super._();
+  const UserFeatureRequestEntityData({@JsonKey() this.id, @JsonKey(name: 'creation_date') required this.creationDate, required this.title, required this.description, @JsonKey(name: 'user_uid') required this.userId}): super._();
   factory UserFeatureRequestEntityData.fromJson(Map<String, dynamic> json) => _$UserFeatureRequestEntityDataFromJson(json);
 
-@override@JsonKey(includeIfNull: false, toJson: Converters.id) final  String? id;
-@override@JsonKey(name: 'creation_date')@TimestampConverter() final  DateTime creationDate;
+@override@JsonKey() final  String? id;
+@override@JsonKey(name: 'creation_date') final  DateTime creationDate;
 @override final  String title;
 @override final  String description;
-@override final  String userId;
+@override@JsonKey(name: 'user_uid') final  String userId;
 
 /// Create a copy of UserFeatureRequestEntity
 /// with the given fields replaced by the non-null parameter values.
@@ -262,7 +262,7 @@ abstract mixin class $UserFeatureRequestEntityDataCopyWith<$Res> implements $Use
   factory $UserFeatureRequestEntityDataCopyWith(UserFeatureRequestEntityData value, $Res Function(UserFeatureRequestEntityData) _then) = _$UserFeatureRequestEntityDataCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(includeIfNull: false, toJson: Converters.id) String? id,@JsonKey(name: 'creation_date')@TimestampConverter() DateTime creationDate, String title, String description, String userId
+@JsonKey() String? id,@JsonKey(name: 'creation_date') DateTime creationDate, String title, String description,@JsonKey(name: 'user_uid') String userId
 });
 
 
